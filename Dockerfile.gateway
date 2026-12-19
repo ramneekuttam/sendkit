@@ -1,0 +1,14 @@
+FROM golang:1.26 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY *.go ./
+RUN CGO_ENABLED=0 go build -trimpath -buildvcs=false -o /send . && mkdir /state && chown 65532:65532 /state
+
+FROM scratch
+COPY --from=build --chown=65532:65532 /send /send
+COPY --from=build --chown=65532:65532 /state /state
+USER 65532:65532
+ENV SENDKIT_GATEWAY_CONTAINER=1
+ENTRYPOINT ["/send"]
+CMD ["gateway", "--root", "/shares", "--state", "/state", "--listen", "0.0.0.0:8899"]

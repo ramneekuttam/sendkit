@@ -1,0 +1,13 @@
+# Built binaries
+/send
+/send-*
+/sendkit
+/dist/
+*.apk
+
+# Local state and editor files
+.env
+*.local.json
+.idea/
+.vscode/
+*.swp
